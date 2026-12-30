@@ -1,38 +1,58 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { CalendarCheck, Gift, Trophy } from "lucide-react";
+import { Bell, Megaphone } from "lucide-react";
 import { Card, PageHeader } from "@/components/app/PageHeader";
 
-export const Route = createFileRoute("/_app/activity")({
-  head: () => ({ meta: [{ title: "Activity" }, { name: "description", content: "Events and activities." }] }),
-  component: ActivityPage,
+export const Route = createFileRoute("/_app/messages")({
+  head: () => ({ meta: [{ title: "Messages" }, { name: "description", content: "Notifications and announcements." }] }),
+  component: MessagesPage,
 });
 
-const events = [
-  { title: "Daily check-in", desc: "Open the app every day to build your streak.", icon: CalendarCheck, tag: "Daily" },
-  { title: "Welcome gift", desc: "A small thank-you for new members.", icon: Gift, tag: "New" },
-  { title: "Monthly leaderboard", desc: "See this month's most active members.", icon: Trophy, tag: "Monthly" },
-];
+const data = {
+  notifications: [
+    { title: "Account created", body: "Welcome! Your account is ready to use.", time: "Just now" },
+    { title: "Security reminder", body: "Never share your password or codes with anyone.", time: "1d ago" },
+  ],
+  announcements: [
+    { title: "App update", body: "We've refreshed the design and made pages faster.", time: "2d ago" },
+    { title: "Support hours", body: "Support is available 9:00–21:00 every day.", time: "5d ago" },
+  ],
+};
 
-function ActivityPage() {
+function MessagesPage() {
+  const [tab, setTab] = useState<keyof typeof data>("notifications");
+  const Icon = tab === "notifications" ? Bell : Megaphone;
   return (
     <>
-      <PageHeader title="Activity" />
-      <div className="space-y-3 px-4">
-        {events.map(({ title, desc, icon: Icon, tag }) => (
-          <Card key={title} className="flex items-center gap-4">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-[#34935b] text-white">
-              <Icon className="h-6 w-6" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <p className="text-sm font-bold">{title}</p>
-                <span className="rounded-full bg-[#e6f7ee] px-2 py-0.5 text-[10px] font-semibold text-[#34935b]">{tag}</span>
+      <PageHeader title="Messages" />
+      <div className="px-4">
+        <div className="mb-4 grid grid-cols-2 rounded-full bg-white p-1 shadow-sm">
+          {(Object.keys(data) as (keyof typeof data)[]).map((k) => (
+            <button
+              key={k}
+              onClick={() => setTab(k)}
+              className={`rounded-full py-2 text-sm font-semibold capitalize ${tab === k ? "bg-[#34935b] text-white" : "text-[#6b7d77]"}`}
+            >
+              {k}
+            </button>
+          ))}
+        </div>
+        <div className="space-y-3">
+          {data[tab].map((m) => (
+            <Card key={m.title} className="flex gap-3">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e6f7ee] text-[#34935b]">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold">{m.title}</p>
+                  <span className="text-[11px] text-[#969799]">{m.time}</span>
+                </div>
+                <p className="mt-1 text-xs text-[#6b7d77]">{m.body}</p>
               </div>
-              <p className="mt-1 text-xs text-[#6b7d77]">{desc}</p>
-            </div>
-            <button className="rounded-full bg-[#34935b] px-3 py-1.5 text-xs font-semibold text-white">View</button>
-          </Card>
-        ))}
+            </Card>
+          ))}
+        </div>
       </div>
     </>
   );
