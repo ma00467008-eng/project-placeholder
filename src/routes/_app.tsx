@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link, Outlet, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Bell, CalendarCheck, Home, User } from "lucide-react";
-import { getDemoUser, type DemoUser } from "@/lib/demo-session";
+import { loadCurrentUser, type DemoUser } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/_app")({
   component: AppLayout,
@@ -19,9 +19,10 @@ function AppLayout() {
   const [user, setUser] = useState<DemoUser | null>(null);
 
   useEffect(() => {
-    const u = getDemoUser();
-    if (!u) navigate({ to: "/" });
-    else setUser(u);
+    loadCurrentUser().then((u) => {
+      if (!u) navigate({ to: "/" });
+      else setUser(u);
+    });
   }, [navigate]);
 
   if (!user) return <div className="min-h-screen bg-[#f5f5f5]" />;
