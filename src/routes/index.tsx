@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Eye, EyeOff } from "lucide-react";
-import { getDemoUser, loginDemo, registerDemo } from "@/lib/demo-session";
+import { loadCurrentUser, login, register } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -81,7 +81,9 @@ function AuthPage() {
     const code = params.get("invite") ?? params.get("promo");
     if (code) setInvite(code);
     if (params.get("mode") === "login") setMode("login");
-    if (getDemoUser()) navigate({ to: "/home" });
+    loadCurrentUser().then((u) => {
+      if (u) navigate({ to: "/home" });
+    });
   }, [navigate]);
 
   async function onSubmit(e: FormEvent) {
@@ -95,8 +97,8 @@ function AuthPage() {
     }
     setBusy(true);
     try {
-      if (mode === "register") await registerDemo(phone, password);
-      else await loginDemo(phone, password);
+      if (mode === "register") await register(phone, password, invite);
+      else await login(phone, password);
       navigate({ to: "/home" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
