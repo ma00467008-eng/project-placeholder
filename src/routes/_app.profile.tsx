@@ -1,7 +1,9 @@
+import { useEffect, useState } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, CircleHelp, Copy, Globe, Info, KeyRound, LogOut, UserPen } from "lucide-react";
 import { Card } from "@/components/app/PageHeader";
-import { getDemoUser, logoutDemo, maskPhone } from "@/lib/demo-session";
+import { supabase } from "@/integrations/supabase/client";
+import { getCurrentUser, logout, maskPhone } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/_app/profile")({
   head: () => ({ meta: [{ title: "My profile" }, { name: "description", content: "Your profile and settings." }] }),
@@ -18,7 +20,16 @@ const menu = [
 
 function ProfilePage() {
   const navigate = useNavigate();
-  const user = getDemoUser();
+  const user = getCurrentUser();
+  const [messageCount, setMessageCount] = useState(0);
+  const daysActive = user ? Math.max(1, Math.ceil((Date.now() - new Date(user.joinedAt).getTime()) / 86_400_000)) : 1;
+
+  useEffect(() => {
+    supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .then(({ count }) => setMessageCount(count ?? 0));
+  }, []);
 
   return (
     <div>
@@ -36,14 +47,20 @@ function ProfilePage() {
             >
               UID {user?.uid} <Copy className="h-3 w-3" />
             </button>
+            <button
+              onClick={() => user && navigator.clipboard?.writeText(user.inviteCode)}
+              className="mt-1 flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px]"
+            >
+              Invite code {user?.inviteCode} <Copy className="h-3 w-3" />
+            </button>
           </div>
         </div>
       </div>
 
       <div className="-mt-10 space-y-4 px-4">
         <Card className="grid grid-cols-3 text-center">
-          <Stat label="Days active" value="1" />
-          <Stat label="Messages" value="2" />
+          <Stat label="Days active" value={String(daysActive)} />
+          <Stat label="Messages" value={String(messageCount)} />
           <Stat label="Level" value="VIP0" />
         </Card>
 
@@ -63,8 +80,8 @@ function ProfilePage() {
         </Card>
 
         <button
-          onClick={() => {
-            logoutDemo();
+          onClick={async () => {
+            await logout();
             navigate({ to: "/" });
           }}
           className="flex w-full items-center justify-center gap-2 rounded-full border border-[#f3c9c6] bg-white py-3.5 text-sm font-semibold text-[#d0453d]"
