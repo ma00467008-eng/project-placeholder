@@ -28,11 +28,11 @@ function AppLayout() {
 
   return (
     <div className="min-h-screen bg-[linear-gradient(#daffea_0%,#f5f5f5_26%)] bg-fixed text-[#304a43]" style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}>
-      <div className="mx-auto min-h-screen w-full max-w-[480px] pb-24">
+      <div className="min-h-screen w-full pb-24">
         <Outlet />
       </div>
       <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-[#d9efe4] bg-white/95 backdrop-blur">
-        <div className="mx-auto grid max-w-[480px] grid-cols-4 pb-[env(safe-area-inset-bottom)]">
+        <div className="grid w-full grid-cols-4 pb-[env(safe-area-inset-bottom)]">
           {tabs.map(({ to, label, icon: Icon }) => (
             <Link
               key={to}
