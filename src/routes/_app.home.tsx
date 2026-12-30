@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { BookOpen, ChevronRight, Gift, Headphones, Megaphone, ShieldCheck, Sparkles, Star, Users } from "lucide-react";
 import { Card } from "@/components/app/PageHeader";
-import { getDemoUser } from "@/lib/demo-session";
+import { getCurrentUser } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/_app/home")({
   head: () => ({ meta: [{ title: "Home" }, { name: "description", content: "Your home dashboard." }] }),
@@ -26,7 +26,7 @@ const notices = [
 ];
 
 function HomePage() {
-  const user = getDemoUser();
+  const user = getCurrentUser();
   return (
     <div className="space-y-4 px-4 pt-4">
       <div className="flex items-center justify-between">
