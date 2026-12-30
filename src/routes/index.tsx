@@ -116,7 +116,7 @@ function AuthPage() {
       className="min-h-screen bg-[linear-gradient(#daffea_0%,#f5f5f5_26%)] pb-10 text-[14px] text-[#304a43]"
       style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}
     >
-      <div className="mx-auto w-full max-w-[480px]">
+      <div className="w-full">
         <header className="flex h-[46px] items-center justify-center pt-4">
           <h1 className="text-[18px] font-bold">{s.header}</h1>
         </header>
