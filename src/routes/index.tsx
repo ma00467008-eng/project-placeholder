@@ -1,322 +1,184 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
-import { createFileRoute } from "@tanstack/react-router";
-
-type Language = "en" | "ur";
-type FormMode = "register" | "login";
-
-const copy = {
-  en: {
-    language: "Choose language",
-    english: "English",
-    urdu: "اردو",
-    preview: "PREVIEW ONLY",
-    headline: "Money, made a little simpler.",
-    introduction: "A calm place to begin. Create an account or sign in to explore this demo.",
-    createTitle: "Create your account",
-    loginTitle: "Welcome back",
-    createSubtitle: "A few details and you’re ready to go.",
-    loginSubtitle: "Sign in to continue to your account preview.",
-    safeNotice: "Demo only — never enter a real password. Nothing is sent or saved.",
-    registerTab: "Sign up",
-    loginTab: "Log in",
-    phone: "Mobile number",
-    phonePlaceholder: "03XX XXX XXXX",
-    password: "Password",
-    confirmPassword: "Confirm password",
-    passwordPlaceholder: "Enter a demo password",
-    confirmPlaceholder: "Type it once more",
-    promo: "Invitation code",
-    promoPlaceholder: "Optional code",
-    passwordShow: "Show password",
-    passwordHide: "Hide password",
-    previewAgreement: "I understand this preview does not save my details.",
-    submitRegister: "Create preview account",
-    submitLogin: "Continue to preview",
-    haveAccount: "Already have an account?",
-    needAccount: "New here?",
-    switchToLogin: "Log in",
-    switchToRegister: "Create an account",
-    demoMessage: "This is only a preview. No account was created and no details were sent or saved.",
-    footer: "A fictional account experience · Nothing is stored",
-  },
-  ur: {
-    language: "زبان منتخب کریں",
-    english: "English",
-    urdu: "اردو",
-    preview: "صرف پیش منظر",
-    headline: "آپ کے پیسوں کا آسان انداز۔",
-    introduction: "اپنا اکاؤنٹ بنائیں یا اس ڈیمو میں سائن اِن کریں۔",
-    createTitle: "اپنا اکاؤنٹ بنائیں",
-    loginTitle: "خوش آمدید",
-    createSubtitle: "چند تفصیلات کے بعد آپ تیار ہیں۔",
-    loginSubtitle: "اپنے اکاؤنٹ کے پیش منظر کے لیے سائن اِن کریں۔",
-    safeNotice: "صرف ڈیمو — اصلی پاس ورڈ استعمال نہ کریں۔ کچھ بھی بھیجا یا محفوظ نہیں ہوتا۔",
-    registerTab: "سائن اَپ",
-    loginTab: "لاگ اِن",
-    phone: "موبائل نمبر",
-    phonePlaceholder: "03XX XXX XXXX",
-    password: "پاس ورڈ",
-    confirmPassword: "پاس ورڈ دوبارہ درج کریں",
-    passwordPlaceholder: "ڈیمو پاس ورڈ درج کریں",
-    confirmPlaceholder: "ایک بار پھر درج کریں",
-    promo: "دعوتی کوڈ",
-    promoPlaceholder: "اختیاری کوڈ",
-    passwordShow: "پاس ورڈ دکھائیں",
-    passwordHide: "پاس ورڈ چھپائیں",
-    previewAgreement: "میں سمجھتا/سمجھتی ہوں کہ یہ پیش منظر میری تفصیلات محفوظ نہیں کرتا۔",
-    submitRegister: "ڈیمو اکاؤنٹ بنائیں",
-    submitLogin: "پیش منظر جاری رکھیں",
-    haveAccount: "پہلے سے اکاؤنٹ ہے؟",
-    needAccount: "نئے ہیں؟",
-    switchToLogin: "لاگ اِن کریں",
-    switchToRegister: "اکاؤنٹ بنائیں",
-    demoMessage: "یہ صرف پیش منظر ہے۔ اکاؤنٹ نہیں بنا اور کوئی تفصیل بھیجی یا محفوظ نہیں ہوئی۔",
-    footer: "فرضی اکاؤنٹ کا تجربہ · کوئی معلومات محفوظ نہیں ہوتیں",
-  },
-} as const;
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { Eye, EyeOff, Lock, Phone, Ticket } from "lucide-react";
+import { getDemoUser, loginDemo, registerDemo } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Minta — Preview account" },
-      {
-        name: "description",
-        content: "A preview-only account sign-up and login experience.",
-      },
-      { property: "og:title", content: "Minta — Preview account" },
-      {
-        property: "og:description",
-        content: "A preview-only account sign-up and login experience.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { title: "Sign in" },
+      { name: "description", content: "Log in or create your account." },
     ],
   }),
-  component: Index,
+  component: AuthPage,
 });
 
-function Index() {
-  const [language, setLanguage] = useState<Language>("ur");
-  const [mode, setMode] = useState<FormMode>("register");
-  const [passwordVisible, setPasswordVisible] = useState(false);
-  const [promoCode, setPromoCode] = useState("");
-  const [notice, setNotice] = useState("");
-  const t = copy[language];
-  const isUrdu = language === "ur";
+type Mode = "login" | "register";
+
+function AuthPage() {
+  const navigate = useNavigate();
+  const [mode, setMode] = useState<Mode>("login");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [invite, setInvite] = useState("");
+  const [show, setShow] = useState(false);
+  const [agree, setAgree] = useState(true);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
-    const regularPromo = new URLSearchParams(window.location.search).get("promo");
-    const hashQuery = window.location.hash.split("?")[1];
-    const hashPromo = hashQuery ? new URLSearchParams(hashQuery).get("promo") : null;
-    const code = regularPromo ?? hashPromo;
+    const params = new URLSearchParams(window.location.search);
+    const code = params.get("invite") ?? params.get("promo");
+    if (code) {
+      setInvite(code);
+      setMode("register");
+    }
+    if (getDemoUser()) navigate({ to: "/home" });
+  }, [navigate]);
 
-    if (code) setPromoCode(code);
-  }, []);
-
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setNotice(t.demoMessage);
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    setError("");
+    if (!/^03\d{9}$/.test(phone.replace(/\D/g, ""))) return setError("Enter a valid mobile number, e.g. 03XXXXXXXXX.");
+    if (password.length < 6) return setError("Password must be at least 6 characters.");
+    if (mode === "register") {
+      if (password !== confirm) return setError("Passwords do not match.");
+      if (!agree) return setError("Please accept the terms to continue.");
+    }
+    setBusy(true);
+    try {
+      if (mode === "register") await registerDemo(phone, password);
+      else await loginDemo(phone, password);
+      navigate({ to: "/home" });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
   }
 
-  function changeMode(nextMode: FormMode) {
-    setMode(nextMode);
-    setNotice("");
-    setPasswordVisible(false);
-  }
+  const switchMode = (m: Mode) => {
+    setMode(m);
+    setError("");
+  };
 
   return (
-    <main className="account-shell" lang={language} dir={isUrdu ? "rtl" : "ltr"}>
-      <header className="site-header">
-        <button
-          className="brand-lockup"
-          type="button"
-          onClick={() => changeMode("register")}
-          aria-label="Minta home"
-        >
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-            <span />
-          </span>
-          <span className="brand-name">minta<span className="brand-period">.</span></span>
-        </button>
-
-        <div className="language-switch" role="group" aria-label={t.language}>
-          <button
-            type="button"
-            className={language === "en" ? "language-option is-active" : "language-option"}
-            aria-pressed={language === "en"}
-            onClick={() => setLanguage("en")}
-          >
-            {t.english}
-          </button>
-          <button
-            type="button"
-            className={language === "ur" ? "language-option is-active" : "language-option"}
-            aria-pressed={language === "ur"}
-            onClick={() => setLanguage("ur")}
-          >
-            {t.urdu}
-          </button>
+    <main className="min-h-screen bg-gradient-to-b from-[#dff3ea] via-[#eef5f2] to-[#f5f7f6] px-4 pb-10 pt-12 text-[#1f2d27]">
+      <div className="mx-auto w-full max-w-[420px]">
+        <div className="mb-8 flex flex-col items-center">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gradient-to-br from-[#34c77b] to-[#14a35c] text-2xl font-black text-white shadow-lg shadow-[#14a35c]/30">
+            M
+          </div>
+          <h1 className="mt-4 text-2xl font-bold">{mode === "login" ? "Welcome back" : "Create account"}</h1>
+          <p className="mt-1 text-sm text-[#6b7c74]">
+            {mode === "login" ? "Log in with your mobile number" : "Register with your mobile number"}
+          </p>
         </div>
-      </header>
 
-      <div className="account-content">
-        <section className="welcome-copy" aria-labelledby="page-title">
-          <div className="preview-label">
-            <span className="preview-dot" aria-hidden="true" />
-            {t.preview}
-          </div>
-          <h1 id="page-title">{t.headline}</h1>
-          <p>{t.introduction}</p>
-        </section>
-
-        <section className="form-card" aria-labelledby="form-title">
-          <div className="form-card-heading">
-            <div className="form-card-icon" aria-hidden="true">
-              <ShieldCheck size={19} strokeWidth={1.8} />
-            </div>
-            <div>
-              <p className="form-eyebrow">{t.preview}</p>
-              <h2 id="form-title">{mode === "register" ? t.createTitle : t.loginTitle}</h2>
-              <p className="form-subtitle">
-                {mode === "register" ? t.createSubtitle : t.loginSubtitle}
-              </p>
-            </div>
-          </div>
-
-          <div className="mode-tabs" role="tablist" aria-label={t.language}>
+        <div className="mb-5 grid grid-cols-2 rounded-full bg-white/70 p-1 shadow-sm">
+          {(["login", "register"] as const).map((m) => (
             <button
+              key={m}
               type="button"
-              role="tab"
-              aria-selected={mode === "register"}
-              className={mode === "register" ? "mode-tab is-selected" : "mode-tab"}
-              onClick={() => changeMode("register")}
+              onClick={() => switchMode(m)}
+              className={`rounded-full py-2.5 text-sm font-semibold transition ${
+                mode === m ? "bg-[#1fb26a] text-white shadow" : "text-[#6b7c74]"
+              }`}
             >
-              {t.registerTab}
+              {m === "login" ? "Log in" : "Sign up"}
             </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={mode === "login"}
-              className={mode === "login" ? "mode-tab is-selected" : "mode-tab"}
-              onClick={() => changeMode("login")}
-            >
-              {t.loginTab}
+          ))}
+        </div>
+
+        <form onSubmit={onSubmit} className="space-y-3 rounded-3xl bg-white p-5 shadow-[0_8px_30px_rgba(20,80,50,0.08)]">
+          <Field icon={<Phone className="h-4 w-4" />}>
+            <span className="border-r border-[#e3ebe7] pr-2 text-sm font-medium text-[#1f2d27]">+92</span>
+            <input
+              inputMode="numeric"
+              autoComplete="tel"
+              placeholder="Mobile number"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="w-full bg-transparent text-sm outline-none placeholder:text-[#a3b1aa]"
+            />
+          </Field>
+
+          <Field icon={<Lock className="h-4 w-4" />}>
+            <input
+              type={show ? "text" : "password"}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className="w-full bg-transparent text-sm outline-none placeholder:text-[#a3b1aa]"
+            />
+            <button type="button" onClick={() => setShow((s) => !s)} className="text-[#8a9a92]" aria-label="Show password">
+              {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
-          </div>
+          </Field>
 
-          <div className="safety-note" role="note">
-            <ShieldCheck size={17} aria-hidden="true" />
-            <span>{t.safeNotice}</span>
-          </div>
-
-          {notice && (
-            <p className="submit-notice" role="status" aria-live="polite">
-              {notice}
-            </p>
+          {mode === "register" && (
+            <>
+              <Field icon={<Lock className="h-4 w-4" />}>
+                <input
+                  type={show ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder="Confirm password"
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-[#a3b1aa]"
+                />
+              </Field>
+              <Field icon={<Ticket className="h-4 w-4" />}>
+                <input
+                  placeholder="Invitation code (optional)"
+                  value={invite}
+                  onChange={(e) => setInvite(e.target.value)}
+                  className="w-full bg-transparent text-sm outline-none placeholder:text-[#a3b1aa]"
+                />
+              </Field>
+              <label className="flex items-center gap-2 px-1 pt-1 text-xs text-[#6b7c74]">
+                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="h-4 w-4 accent-[#1fb26a]" />
+                I agree to the Terms of Service and Privacy Policy
+              </label>
+            </>
           )}
 
-          <form className="account-form" onSubmit={handleSubmit}>
-            <div className="field-group">
-              <label htmlFor="mobile-number">{t.phone}</label>
-              <input
-                id="mobile-number"
-                name="phone"
-                type="tel"
-                autoComplete="tel"
-                placeholder={t.phonePlaceholder}
-                required
-              />
+          {mode === "login" && (
+            <div className="flex justify-end px-1">
+              <button type="button" className="text-xs font-medium text-[#1fb26a]">
+                Forgot password?
+              </button>
             </div>
+          )}
 
-            <div className="field-group">
-              <label htmlFor="password">{t.password}</label>
-              <div className="password-control">
-                <input
-                  id="password"
-                  name="password"
-                  type={passwordVisible ? "text" : "password"}
-                  autoComplete={mode === "register" ? "new-password" : "current-password"}
-                  placeholder={t.passwordPlaceholder}
-                  required
-                />
-                <button
-                  className="visibility-toggle"
-                  type="button"
-                  aria-label={passwordVisible ? t.passwordHide : t.passwordShow}
-                  onClick={() => setPasswordVisible((visible) => !visible)}
-                >
-                  {passwordVisible ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
-            </div>
+          {error && <p className="rounded-xl bg-[#fdeceb] px-3 py-2 text-xs text-[#c2413a]">{error}</p>}
 
-            {mode === "register" && (
-              <>
-                <div className="field-group">
-                  <label htmlFor="confirm-password">{t.confirmPassword}</label>
-                  <div className="password-control">
-                    <input
-                      id="confirm-password"
-                      name="confirmPassword"
-                      type={passwordVisible ? "text" : "password"}
-                      autoComplete="new-password"
-                      placeholder={t.confirmPlaceholder}
-                      required
-                    />
-                    <button
-                      className="visibility-toggle"
-                      type="button"
-                      aria-label={passwordVisible ? t.passwordHide : t.passwordShow}
-                      onClick={() => setPasswordVisible((visible) => !visible)}
-                    >
-                      {passwordVisible ? <EyeOff size={17} /> : <Eye size={17} />}
-                    </button>
-                  </div>
-                </div>
+          <button
+            disabled={busy}
+            className="mt-2 w-full rounded-full bg-gradient-to-r from-[#34c77b] to-[#14a35c] py-3.5 text-sm font-bold text-white shadow-lg shadow-[#14a35c]/25 transition active:scale-[0.98] disabled:opacity-60"
+          >
+            {busy ? "Please wait…" : mode === "login" ? "Log in" : "Create account"}
+          </button>
+        </form>
 
-                <div className="field-group">
-                  <label htmlFor="promo-code">{t.promo}</label>
-                  <input
-                    id="promo-code"
-                    name="promo"
-                    type="text"
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    placeholder={t.promoPlaceholder}
-                    value={promoCode}
-                    onChange={(event) => setPromoCode(event.currentTarget.value)}
-                  />
-                </div>
-
-                <label className="preview-consent" htmlFor="preview-consent">
-                  <input id="preview-consent" name="previewConsent" type="checkbox" required />
-                  <span>{t.previewAgreement}</span>
-                </label>
-              </>
-            )}
-
-            <button className="submit-button" type="submit">
-              <span>{mode === "register" ? t.submitRegister : t.submitLogin}</span>
-              <ArrowRight size={17} aria-hidden="true" />
-            </button>
-          </form>
-
-          <div className="mode-switch">
-            <span>{mode === "register" ? t.haveAccount : t.needAccount}</span>
-            <button
-              type="button"
-              onClick={() => changeMode(mode === "register" ? "login" : "register")}
-            >
-              {mode === "register" ? t.switchToLogin : t.switchToRegister}
-            </button>
-          </div>
-        </section>
-
-        <p className="page-footer">{t.footer}</p>
+        <p className="mt-6 text-center text-sm text-[#6b7c74]">
+          {mode === "login" ? "New here? " : "Already have an account? "}
+          <button type="button" onClick={() => switchMode(mode === "login" ? "register" : "login")} className="font-semibold text-[#1fb26a]">
+            {mode === "login" ? "Create an account" : "Log in"}
+          </button>
+        </p>
       </div>
     </main>
+  );
+}
+
+function Field({ icon, children }: { icon: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="flex items-center gap-3 rounded-2xl border border-[#e3ebe7] bg-[#f6f9f7] px-4 py-3.5 focus-within:border-[#1fb26a] focus-within:bg-white">
+      <span className="text-[#1fb26a]">{icon}</span>
+      {children}
+    </div>
   );
 }
