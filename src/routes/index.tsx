@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { Check, Eye, EyeOff } from "lucide-react";
-import { loadCurrentUser, login, register } from "@/lib/demo-session";
+import { isValidEmail, loadCurrentUser, login, register, sendPasswordReset } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -21,7 +21,8 @@ const t = {
     header: "Get Started",
     register: "Create your account",
     login: "Log in to your account",
-    phone: "Phone Number",
+    email: "Email",
+    emailPlaceholder: "yourname@gmail.com",
     password: "Password",
     confirm: "Confirm Password",
     invite: "Invite Code",
@@ -37,12 +38,16 @@ const t = {
     toRegister: "Sign up",
     forgot: "Forgot password?",
     wait: "Please wait…",
+    checkEmail: "Account created! We sent a confirmation link to your email. Open it, then log in.",
+    resetSent: "Password reset link sent. Check your email.",
+    enterEmailFirst: "Enter your email above first.",
   },
   ur: {
     header: "شروع کریں",
     register: "اپنا اکاؤنٹ بنائیں",
     login: "اپنے اکاؤنٹ میں لاگ اِن کریں",
-    phone: "فون نمبر",
+    email: "ای میل",
+    emailPlaceholder: "yourname@gmail.com",
     password: "پاس ورڈ",
     confirm: "پاس ورڈ کی تصدیق",
     invite: "دعوتی کوڈ",
@@ -58,6 +63,9 @@ const t = {
     toRegister: "سائن اَپ",
     forgot: "پاس ورڈ بھول گئے؟",
     wait: "انتظار کریں…",
+    checkEmail: "اکاؤنٹ بن گیا! ہم نے آپ کی ای میل پر تصدیقی لنک بھیجا ہے۔ اسے کھولیں، پھر لاگ اِن کریں۔",
+    resetSent: "پاس ورڈ ری سیٹ لنک بھیج دیا گیا۔ اپنی ای میل دیکھیں۔",
+    enterEmailFirst: "پہلے اوپر اپنی ای میل لکھیں۔",
   },
 } as const;
 
@@ -65,7 +73,7 @@ function AuthPage() {
   const navigate = useNavigate();
   const [lang, setLang] = useState<Lang>("en");
   const [mode, setMode] = useState<Mode>("register");
-  const [phone, setPhone] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
   const [invite, setInvite] = useState("");
@@ -73,6 +81,7 @@ function AuthPage() {
   const [showConfirm, setShowConfirm] = useState(false);
   const [agree, setAgree] = useState(true);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
   const s = t[lang];
 
@@ -89,7 +98,8 @@ function AuthPage() {
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setError("");
-    if (!/^0?3\d{9}$/.test(phone.replace(/\D/g, ""))) return setError("Enter a valid phone number, e.g. 03XXXXXXXXX.");
+    setNotice("");
+    if (!isValidEmail(email)) return setError("Enter a valid email, e.g. yourname@gmail.com.");
     if (password.length < 6) return setError("Password must be at least 6 characters.");
     if (mode === "register") {
       if (password !== confirm) return setError("Passwords do not match.");
@@ -97,8 +107,18 @@ function AuthPage() {
     }
     setBusy(true);
     try {
-      if (mode === "register") await register(phone, password, invite);
-      else await login(phone, password);
+      if (mode === "register") {
+        const result = await register(email, password, invite);
+        if (result.needsConfirmation) {
+          setMode("login");
+          setPassword("");
+          setConfirm("");
+          setNotice(s.checkEmail);
+          return;
+        }
+      } else {
+        await login(email, password);
+      }
       navigate({ to: "/home" });
     } catch (err) {
       setError(err instanceof Error ? err.message : "Something went wrong.");
@@ -110,7 +130,23 @@ function AuthPage() {
   const switchMode = (m: Mode) => {
     setMode(m);
     setError("");
+    setNotice("");
   };
+
+  async function onForgot() {
+    setError("");
+    setNotice("");
+    if (!isValidEmail(email)) return setError(s.enterEmailFirst);
+    setBusy(true);
+    try {
+      await sendPasswordReset(email);
+      setNotice(s.resetSent);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Something went wrong.");
+    } finally {
+      setBusy(false);
+    }
+  }
 
   return (
     <main
@@ -150,13 +186,16 @@ function AuthPage() {
 
         <form onSubmit={onSubmit}>
           <div className="mx-4 overflow-hidden rounded-[8px] bg-white">
-            <Field label={s.phone}>
+            <Field label={s.email}>
               <input
-                inputMode="numeric"
-                autoComplete="tel"
-                placeholder="XXXXXXXXXX"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
+                type="email"
+                inputMode="email"
+                autoComplete="email"
+                autoCapitalize="none"
+                spellCheck={false}
+                placeholder={s.emailPlaceholder}
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-transparent text-[16px] text-[#304a43] outline-none placeholder:text-[#c8c9cc]"
               />
             </Field>
@@ -216,10 +255,11 @@ function AuthPage() {
             </label>
           ) : (
             <div className="mx-4 mt-3 flex justify-end">
-              <button type="button" className="text-[12px] text-[#34935b]">{s.forgot}</button>
+              <button type="button" onClick={onForgot} disabled={busy} className="text-[12px] text-[#34935b]">{s.forgot}</button>
             </div>
           )}
 
+          {notice && <p className="mx-4 mt-3 rounded-[8px] bg-[#e8f7ee] px-3 py-2 text-[12px] text-[#1f6b40]">{notice}</p>}
           {error && <p className="mx-4 mt-3 rounded-[8px] bg-[#fdecec] px-3 py-2 text-[12px] text-[#ee0a24]">{error}</p>}
 
           <div className="mx-4 mt-4">
