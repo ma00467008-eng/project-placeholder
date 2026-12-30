@@ -40,7 +40,7 @@ function ProfilePage() {
           </div>
           <div>
             <p className="text-lg font-bold">{user?.nickname}</p>
-            <p className="text-xs opacity-90">{user ? maskPhone(user.phone) : ""}</p>
+            <p className="text-xs opacity-90">{user ? maskPhone(user.email || user.phone) : ""}</p>
             <button
               onClick={() => user && navigator.clipboard?.writeText(user.uid)}
               className="mt-1 flex items-center gap-1 rounded-full bg-white/20 px-2 py-0.5 text-[11px]"
