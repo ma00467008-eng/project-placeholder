@@ -22,7 +22,7 @@ function ProfilePage() {
 
   return (
     <div>
-      <div className="rounded-b-[2rem] bg-gradient-to-br from-[#34c77b] to-[#0f9455] px-5 pb-16 pt-8 text-white">
+      <div className="rounded-b-2xl bg-[#34935b] px-5 pb-16 pt-8 text-white">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/70 bg-white/20 text-2xl font-black">
             {(user?.nickname ?? "M").charAt(0)}
@@ -48,13 +48,13 @@ function ProfilePage() {
         </Card>
 
         <Card className="p-0">
-          <ul className="divide-y divide-[#eef2f0]">
+          <ul className="divide-y divide-[#d9efe4]">
             {menu.map(({ label, icon: Icon, value }) => (
               <li key={label}>
                 <button className="flex w-full items-center gap-3 px-4 py-4 text-left">
-                  <Icon className="h-5 w-5 text-[#1fb26a]" />
+                  <Icon className="h-5 w-5 text-[#34935b]" />
                   <span className="flex-1 text-sm font-medium">{label}</span>
-                  {value && <span className="text-xs text-[#a3b1aa]">{value}</span>}
+                  {value && <span className="text-xs text-[#969799]">{value}</span>}
                   <ChevronRight className="h-4 w-4 text-[#c3cec8]" />
                 </button>
               </li>
@@ -80,7 +80,7 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
       <p className="text-lg font-bold">{value}</p>
-      <p className="text-[11px] text-[#6b7c74]">{label}</p>
+      <p className="text-[11px] text-[#6b7d77]">{label}</p>
     </div>
   );
 }
