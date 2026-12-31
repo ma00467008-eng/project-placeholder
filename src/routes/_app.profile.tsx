@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { getCurrentUser, logout, maskPhone } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/_app/profile")({
-  head: () => ({ meta: [{ title: "NOVA PLAY — Me" }, { name: "description", content: "Your profile and settings." }] }),
+  head: () => ({ meta: [{ title: "My profile" }, { name: "description", content: "Your profile and settings." }] }),
   component: ProfilePage,
 });
 
@@ -33,7 +33,7 @@ function ProfilePage() {
 
   return (
     <div>
-      <div className="rounded-b-[24px] bg-[linear-gradient(90deg,#434fee_0%,#4183f8_100%)] px-5 pb-16 pt-8 text-white">
+      <div className="rounded-b-2xl bg-[#34935b] px-5 pb-16 pt-8 text-white">
         <div className="flex items-center gap-4">
           <div className="flex h-16 w-16 items-center justify-center rounded-full border-2 border-white/70 bg-white/20 text-2xl font-black">
             {(user?.nickname ?? "M").charAt(0)}
@@ -58,21 +58,21 @@ function ProfilePage() {
       </div>
 
       <div className="-mt-10 space-y-4 px-4">
-        <Card className="grid grid-cols-3 divide-x divide-[#ebf2fb] text-center">
+        <Card className="grid grid-cols-3 text-center">
           <Stat label="Days active" value={String(daysActive)} />
           <Stat label="Messages" value={String(messageCount)} />
           <Stat label="Level" value="VIP0" />
         </Card>
 
         <Card className="p-0">
-          <ul className="divide-y divide-[#ebf2fb]">
+          <ul className="divide-y divide-[#d9efe4]">
             {menu.map(({ label, icon: Icon, value }) => (
               <li key={label}>
                 <button className="flex w-full items-center gap-3 px-4 py-4 text-left">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[8px] bg-[linear-gradient(135deg,#6ea8f4,#436df4)] text-white"><Icon className="h-4 w-4" /></span>
+                  <Icon className="h-5 w-5 text-[#34935b]" />
                   <span className="flex-1 text-sm font-medium">{label}</span>
-                  {value && <span className="text-xs text-[#70798b]">{value}</span>}
-                  <ChevronRight className="h-4 w-4 text-[#bec6d4]" />
+                  {value && <span className="text-xs text-[#969799]">{value}</span>}
+                  <ChevronRight className="h-4 w-4 text-[#c3cec8]" />
                 </button>
               </li>
             ))}
@@ -84,7 +84,7 @@ function ProfilePage() {
             await logout();
             navigate({ to: "/" });
           }}
-          className="flex w-full items-center justify-center gap-2 rounded-full border border-[#436df4] bg-transparent py-3.5 text-sm font-semibold text-[#436df4]"
+          className="flex w-full items-center justify-center gap-2 rounded-full border border-[#f3c9c6] bg-white py-3.5 text-sm font-semibold text-[#d0453d]"
         >
           <LogOut className="h-4 w-4" /> Log out
         </button>
@@ -96,8 +96,8 @@ function ProfilePage() {
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-lg font-bold text-[#436df4]">{value}</p>
-      <p className="text-[11px] text-[#70798b]">{label}</p>
+      <p className="text-lg font-bold">{value}</p>
+      <p className="text-[11px] text-[#6b7d77]">{label}</p>
     </div>
   );
 }
