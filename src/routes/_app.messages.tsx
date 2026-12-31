@@ -5,7 +5,7 @@ import { Card, PageHeader } from "@/components/app/PageHeader";
 import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/_app/messages")({
-  head: () => ({ meta: [{ title: "Messages" }, { name: "description", content: "Notifications and announcements." }] }),
+  head: () => ({ meta: [{ title: "NOVA PLAY — Messages" }, { name: "description", content: "Notifications and announcements." }] }),
   component: MessagesPage,
 });
 
@@ -44,36 +44,37 @@ function MessagesPage() {
   const Icon = tab === "notifications" ? Bell : Megaphone;
   return (
     <>
-      <PageHeader title="Messages" />
-      <div className="px-4">
-        <div className="mb-4 grid grid-cols-2 rounded-full bg-white p-1 shadow-sm">
+      <PageHeader title="Messages">
+        <div className="mt-4 grid grid-cols-2 rounded-full bg-white/20 p-1">
           {tabs.map((k) => (
             <button
               key={k}
               onClick={() => setTab(k)}
-              className={`rounded-full py-2 text-sm font-semibold capitalize ${tab === k ? "bg-[#34935b] text-white" : "text-[#6b7d77]"}`}
+              className={`rounded-full py-2 text-sm font-semibold capitalize ${tab === k ? "bg-white text-[#436df4]" : "text-white"}`}
             >
               {k}
             </button>
           ))}
         </div>
+      </PageHeader>
+      <div className="px-4 pt-4">
         <div className="space-y-3">
-          {loading && <p className="py-8 text-center text-xs text-[#969799]">Loading…</p>}
-          {!loading && data[tab].length === 0 && <p className="py-8 text-center text-xs text-[#969799]">No {tab} yet.</p>}
+          {loading && <p className="py-8 text-center text-xs text-[#70798b]">Loading…</p>}
+          {!loading && data[tab].length === 0 && <p className="py-8 text-center text-xs text-[#70798b]">No {tab} yet.</p>}
           {data[tab].map((m) => (
             <Card key={m.id} className="flex gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#e6f7ee] text-[#34935b]">
+              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[linear-gradient(135deg,#6ea8f4,#436df4)] text-white">
                 <Icon className="h-5 w-5" />
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between">
                   <p className="text-sm font-semibold">
                     {m.title}
-                    {tab === "notifications" && !m.read_at && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#d0453d]" />}
+                    {tab === "notifications" && !m.read_at && <span className="ml-1.5 inline-block h-2 w-2 rounded-full bg-[#fb5b5b]" />}
                   </p>
-                  <span className="text-[11px] text-[#969799]">{timeAgo(m.created_at)}</span>
+                  <span className="text-[11px] text-[#70798b]">{timeAgo(m.created_at)}</span>
                 </div>
-                <p className="mt-1 text-xs text-[#6b7d77]">{m.body}</p>
+                <p className="mt-1 text-xs text-[#70798b]">{m.body}</p>
               </div>
             </Card>
           ))}

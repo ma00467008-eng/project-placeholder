@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { Check, Eye, EyeOff } from "lucide-react";
+import { Check, Eye, EyeOff, Lock, Mail, ShieldCheck, Ticket } from "lucide-react";
+import { Logo } from "@/components/app/PageHeader";
 import { isValidEmail, loadCurrentUser, login, register, sendPasswordReset } from "@/lib/demo-session";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Get Started" },
+      { title: "NOVA PLAY — Log in" },
       { name: "description", content: "Log in or create your account." },
     ],
   }),
@@ -19,8 +20,12 @@ type Lang = "en" | "ur";
 const t = {
   en: {
     header: "Get Started",
-    register: "Create your account",
-    login: "Log in to your account",
+    register: "Register",
+    login: "Log in",
+    registerSub: "Please register with your email",
+    loginSub: "Please log in with your email",
+    loginSub2: "If you forget your password, tap Forgot password below",
+    tab: "Email",
     email: "Email",
     emailPlaceholder: "yourname@gmail.com",
     password: "Password",
@@ -44,8 +49,12 @@ const t = {
   },
   ur: {
     header: "شروع کریں",
-    register: "اپنا اکاؤنٹ بنائیں",
-    login: "اپنے اکاؤنٹ میں لاگ اِن کریں",
+    register: "رجسٹر",
+    login: "لاگ اِن",
+    registerSub: "براہ کرم اپنی ای میل سے رجسٹر کریں",
+    loginSub: "براہ کرم اپنی ای میل سے لاگ اِن کریں",
+    loginSub2: "پاس ورڈ بھول گئے تو نیچے دیے گئے بٹن پر ٹیپ کریں",
+    tab: "ای میل",
     email: "ای میل",
     emailPlaceholder: "yourname@gmail.com",
     password: "پاس ورڈ",
@@ -148,150 +157,140 @@ function AuthPage() {
     }
   }
 
+  const input = "w-full bg-transparent text-[15px] text-[#04060a] outline-none placeholder:text-[#bec6d4]";
+
   return (
     <main
       dir={lang === "ur" ? "rtl" : "ltr"}
-      className="min-h-screen bg-[linear-gradient(#daffea_0%,#f5f5f5_26%)] pb-10 text-[14px] text-[#304a43]"
+      className="min-h-screen bg-[#ebf2fb] pb-10 text-[14px] text-[#04060a]"
       style={{ fontFamily: "Inter, ui-sans-serif, system-ui, sans-serif" }}
     >
-      <div className="w-full">
-        <header className="flex h-[46px] items-center justify-center pt-4">
-          <h1 className="text-[18px] font-bold">{s.header}</h1>
-        </header>
+      {/* Blue gradient header */}
+      <header className="bg-[linear-gradient(90deg,#434fee_0%,#4183f8_100%)] px-5 pt-3 pb-8 text-white">
+        <div className="flex items-center justify-between">
+          <span className="w-[72px]" />
+          <Logo light size="sm" />
+          <button
+            type="button"
+            onClick={() => setLang(lang === "en" ? "ur" : "en")}
+            className="flex h-7 w-[72px] items-center justify-center rounded-full bg-white/20 text-[12px] font-semibold"
+          >
+            {lang === "en" ? "EN ▾" : "اردو ▾"}
+          </button>
+        </div>
+        <h1 className="mt-5 text-[18px] font-bold">{mode === "register" ? s.register : s.login}</h1>
+        <p className="mt-2 text-[12px] leading-[16px] opacity-95">{mode === "register" ? s.registerSub : s.loginSub}</p>
+        {mode === "login" && <p className="text-[12px] leading-[16px] opacity-95">{s.loginSub2}</p>}
+      </header>
 
-        <div className="mt-3 flex justify-center gap-2" role="group" aria-label="Language">
-          {(["en", "ur"] as const).map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={lang === l}
-              onClick={() => setLang(l)}
-              className={`h-[30px] rounded-[18px] border px-[18px] text-[14px] ${
-                lang === l ? "border-[#34935b] bg-[#34935b] text-white" : "border-[#d9efe4] bg-white text-[#304a43]"
-              }`}
-            >
-              {l === "en" ? "English" : "اردو"}
-            </button>
-          ))}
+      <div className="px-5">
+        {/* Tab */}
+        <div className="flex flex-col items-center border-b-2 border-[#436df4] pt-3 pb-2 text-[#436df4]">
+          <Mail className="h-6 w-6" />
+          <span className="mt-1 text-[15px] font-bold">{s.tab}</span>
         </div>
 
-        <div className="mt-3 flex justify-center">
-          {/* Replace with your own logo image later */}
-          <div className="flex h-[104px] w-[104px] items-center justify-center rounded-[18px] bg-[#1f6b40] text-[40px] font-black text-white">
-            M
-          </div>
-        </div>
-
-        <h2 className="mx-4 mt-5 mb-4 text-[22px] font-normal">{mode === "register" ? s.register : s.login}</h2>
-
-        <form onSubmit={onSubmit}>
-          <div className="mx-4 overflow-hidden rounded-[8px] bg-white">
-            <Field label={s.email}>
-              <input
-                type="email"
-                inputMode="email"
-                autoComplete="email"
-                autoCapitalize="none"
-                spellCheck={false}
-                placeholder={s.emailPlaceholder}
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-transparent text-[16px] text-[#304a43] outline-none placeholder:text-[#c8c9cc]"
-              />
-            </Field>
-            <Field label={s.password}>
-              <input
-                type={showPw ? "text" : "password"}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
-                placeholder="XXXXXXXXXX"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-transparent text-[16px] text-[#304a43] outline-none placeholder:text-[#c8c9cc]"
-              />
-              <EyeButton shown={showPw} onClick={() => setShowPw((v) => !v)} />
-            </Field>
-            {mode === "register" && (
-              <>
-                <Field label={s.confirm}>
-                  <input
-                    type={showConfirm ? "text" : "password"}
-                    autoComplete="new-password"
-                    placeholder="XXXXXXXXXX"
-                    value={confirm}
-                    onChange={(e) => setConfirm(e.target.value)}
-                    className="w-full bg-transparent text-[16px] text-[#304a43] outline-none placeholder:text-[#c8c9cc]"
-                  />
-                  <EyeButton shown={showConfirm} onClick={() => setShowConfirm((v) => !v)} />
-                </Field>
-                <Field label={s.invite} last>
-                  <input
-                    placeholder="XXXXXXXXXX"
-                    value={invite}
-                    onChange={(e) => setInvite(e.target.value)}
-                    className="w-full bg-transparent text-[16px] text-[#304a43] outline-none placeholder:text-[#c8c9cc]"
-                  />
-                </Field>
-              </>
-            )}
-          </div>
+        <form onSubmit={onSubmit} className="mt-5 space-y-5">
+          <Field label={s.email} icon={<Mail className="h-4 w-4" />}>
+            <input
+              type="email"
+              inputMode="email"
+              autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              placeholder={s.emailPlaceholder}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className={input}
+            />
+          </Field>
+          <Field label={s.password} icon={<Lock className="h-4 w-4" />}>
+            <input
+              type={showPw ? "text" : "password"}
+              autoComplete={mode === "login" ? "current-password" : "new-password"}
+              placeholder={s.password}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              className={input}
+            />
+            <EyeButton shown={showPw} onClick={() => setShowPw((v) => !v)} />
+          </Field>
+          {mode === "register" && (
+            <>
+              <Field label={s.confirm} icon={<ShieldCheck className="h-4 w-4" />}>
+                <input
+                  type={showConfirm ? "text" : "password"}
+                  autoComplete="new-password"
+                  placeholder={s.confirm}
+                  value={confirm}
+                  onChange={(e) => setConfirm(e.target.value)}
+                  className={input}
+                />
+                <EyeButton shown={showConfirm} onClick={() => setShowConfirm((v) => !v)} />
+              </Field>
+              <Field label={s.invite} icon={<Ticket className="h-4 w-4" />}>
+                <input placeholder="Optional" value={invite} onChange={(e) => setInvite(e.target.value)} className={input} />
+              </Field>
+            </>
+          )}
 
           {mode === "register" ? (
-            <label className="mx-4 mt-4 flex items-start gap-2 text-[12px] leading-5 text-[#304a43]">
+            <label className="flex items-start gap-2 text-[12px] leading-5 text-[#70798b]">
               <button
                 type="button"
                 role="checkbox"
                 aria-checked={agree}
                 onClick={() => setAgree((v) => !v)}
-                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[2px] border ${
-                  agree ? "border-[#34935b] bg-[#34935b] text-white" : "border-[#c8c9cc] bg-white"
+                className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full border ${
+                  agree ? "border-[#436df4] bg-[#436df4] text-white" : "border-[#bec6d4] bg-white"
                 }`}
               >
                 {agree && <Check className="h-3.5 w-3.5" strokeWidth={3} />}
               </button>
               <span>
-                {s.agree} <button type="button" className="mx-1 text-[#34935b]">{s.agreement}</button> {s.and}{" "}
-                <button type="button" className="mx-1 text-[#34935b]">{s.privacy}</button>
+                {s.agree} <button type="button" className="text-[#fb5b5b]">【{s.agreement}】</button> {s.and}{" "}
+                <button type="button" className="text-[#fb5b5b]">【{s.privacy}】</button>
               </span>
             </label>
           ) : (
-            <div className="mx-4 mt-3 flex justify-end">
-              <button type="button" onClick={onForgot} disabled={busy} className="text-[12px] text-[#34935b]">{s.forgot}</button>
+            <div className="flex justify-end">
+              <button type="button" onClick={onForgot} disabled={busy} className="text-[12px] text-[#436df4]">{s.forgot}</button>
             </div>
           )}
 
-          {notice && <p className="mx-4 mt-3 rounded-[8px] bg-[#e8f7ee] px-3 py-2 text-[12px] text-[#1f6b40]">{notice}</p>}
-          {error && <p className="mx-4 mt-3 rounded-[8px] bg-[#fdecec] px-3 py-2 text-[12px] text-[#ee0a24]">{error}</p>}
+          {notice && <p className="rounded-[8px] bg-[#dbeaff] px-3 py-2 text-[12px] text-[#2b4fd6]">{notice}</p>}
+          {error && <p className="rounded-[8px] bg-[#ffebec] px-3 py-2 text-[12px] text-[#fd565c]">{error}</p>}
 
-          <div className="mx-4 mt-4">
+          <div className="space-y-4 px-5 pt-2">
             <button
               disabled={busy}
-              className="h-11 w-full rounded-[999px] border border-[#34935b] bg-[#34935b] text-[14px] text-white active:opacity-90 disabled:opacity-60"
+              className="h-11 w-full rounded-full bg-[linear-gradient(90deg,#434fee_0%,#4183f8_100%)] text-[17px] font-bold tracking-[2px] text-white shadow-[0_6px_14px_rgba(67,109,244,.35)] active:opacity-90 disabled:opacity-60"
             >
-              {busy ? s.wait : mode === "register" ? s.join : s.signIn}
+              {busy ? s.wait : mode === "register" ? s.register : s.signIn}
+            </button>
+            <button
+              type="button"
+              onClick={() => switchMode(mode === "register" ? "login" : "register")}
+              className="h-11 w-full rounded-full border border-[#436df4] bg-transparent text-[13px] tracking-[1px] text-[#70798b]"
+            >
+              {mode === "register" ? s.haveAccount : s.noAccount}{" "}
+              <span className="ml-1 text-[16px] font-bold text-[#436df4]">{mode === "register" ? s.toLogin : s.toRegister}</span>
             </button>
           </div>
         </form>
-
-        <p className="mt-5 text-center text-[13px] text-[#6b7d77]">
-          {mode === "register" ? s.haveAccount : s.noAccount}{" "}
-          <button
-            type="button"
-            onClick={() => switchMode(mode === "register" ? "login" : "register")}
-            className="font-semibold text-[#34935b]"
-          >
-            {mode === "register" ? s.toLogin : s.toRegister}
-          </button>
-        </p>
       </div>
     </main>
   );
 }
 
-function Field({ label, children, last = false }: { label: string; children: ReactNode; last?: boolean }) {
+function Field({ label, icon, children }: { label: string; icon: ReactNode; children: ReactNode }) {
   return (
-    <div className={`px-4 pt-[10px] pb-[11px] ${last ? "" : "border-b border-[#ebedf0]"}`}>
-      <label className="mb-2 block text-[14px] font-semibold text-[#304a43]">{label}</label>
-      <div className="flex items-center gap-2 rounded-[8px] border border-[#d9efe4] bg-white/70 px-[10px] py-[8px] focus-within:border-[#34935b]">
+    <div>
+      <label className="mb-2.5 flex items-center gap-2 text-[15px] text-[#04060a]">
+        <span className="flex h-6 w-6 items-center justify-center rounded-[6px] bg-[linear-gradient(180deg,#6d8df8,#436df4)] text-white">{icon}</span>
+        {label}
+      </label>
+      <div className="flex h-[46px] items-center gap-2 rounded-[8px] border border-transparent bg-white px-3 focus-within:border-[#436df4]">
         {children}
       </div>
     </div>
@@ -300,7 +299,7 @@ function Field({ label, children, last = false }: { label: string; children: Rea
 
 function EyeButton({ shown, onClick }: { shown: boolean; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} aria-label="Show password" className="text-[#6b7d77]">
+    <button type="button" onClick={onClick} aria-label="Show password" className="text-[#bec6d4]">
       {shown ? <Eye className="h-5 w-5" /> : <EyeOff className="h-5 w-5" />}
     </button>
   );

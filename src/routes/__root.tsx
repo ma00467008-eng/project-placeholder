@@ -75,19 +75,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
   head: () => ({
-    // Replace these placeholders with the app's name and description when first building the app.
-    // Each content route, / included, must still set its own head(). Never add og:image or
-    // twitter:image here: every page without its own would inherit the root's preview image.
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Minta — Preview account" },
-      { name: "description", content: "A preview-only account sign-up and login experience." },
+      { title: "NOVA PLAY" },
+      { name: "description", content: "NOVA PLAY — log in or create your account." },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "Minta — Preview account" },
+      { property: "og:title", content: "NOVA PLAY" },
       {
         property: "og:description",
-        content: "A preview-only account sign-up and login experience.",
+        content: "NOVA PLAY — log in or create your account.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
